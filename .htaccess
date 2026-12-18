@@ -1,0 +1,20 @@
+# Hostinger / Apache / LiteSpeed settings
+ErrorDocument 404 /404.html
+Options -Indexes
+
+<Files "lib.php">
+  Require all denied
+</Files>
+
+# Keep Git files and other hidden files private
+RedirectMatch 404 "/\.(?!well-known)"
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  <FilesMatch "\.(js|css|woff2)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+</IfModule>
