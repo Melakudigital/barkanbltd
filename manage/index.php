@@ -124,15 +124,20 @@ try {
     }
 
     $all = db()->query('SELECT * FROM reviews ORDER BY created DESC, id DESC')->fetchAll();
-    $quotes = db()->query('SELECT * FROM quotes ORDER BY created DESC, id DESC LIMIT 100')->fetchAll();
-    $requests = '<section><h2>Quote requests (' . count($quotes) . ')</h2><p>Each request is also emailed to ' . h(QUOTES_TO) . '. Requests are deleted after ' . QUOTES_KEPT_DAYS . ' days.</p>';
+    // The quote form was removed. Requests it saved earlier stay listed until deleted, or for 180 days.
+    $quotes = [];
+    if (db()->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'quotes'")->fetchColumn()) {
+        db()->prepare('DELETE FROM quotes WHERE created < ?')->execute([time() - 180 * 86400]);
+        $quotes = db()->query('SELECT * FROM quotes ORDER BY created DESC, id DESC')->fetchAll();
+    }
+    $requests = '<section><h2>Earlier quote requests (' . count($quotes) . ')</h2><p>The website no longer takes quote requests. These came in before.</p>';
     foreach ($quotes as $q) {
         $requests .= '<article class="card"><p class="who"><b>' . h($q['name']) . '</b>, ' . date('M j, Y, g:i a', (int) $q['created']) . ($q['emailed'] ? '' : '. <b>Not emailed. Answer it from here.</b>') . '</p><p class="words">' . nl2br(h($q['body'])) . '</p>'
             . '<details><summary>Delete</summary><form method="post"><p>This cannot be undone.</p>' . hidden('delete-quote', (int) $q['id']) . '<button class="danger">Delete this request</button></form></details></article>';
     }
     $requests .= '</section>';
     $body = '<header><h1>BARKAN B website</h1><form method="post">' . hidden('logout') . '<button class="quiet">Sign out</button></form></header>'
-        . $requests
+        . ($quotes ? $requests : '')
         . '<h2>Reviews</h2><p>Publish honest reviews from real customers only. Fix spelling if you need to, but keep the meaning. The customer’s original words are always kept.</p>';
     foreach (['waiting' => ['Waiting for you', 'No new reviews.'], 'shown' => ['On the website', 'No reviews on the website yet.'], 'hidden' => ['Hidden', '']] as $status => [$title, $empty]) {
         $group = array_filter($all, fn($r) => $r['status'] === $status);

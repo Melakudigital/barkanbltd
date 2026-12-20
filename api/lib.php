@@ -3,10 +3,6 @@ declare(strict_types=1);
 
 /* Shared code for the review form and the review manager. */
 
-/** Quote requests are emailed here. The mailbox must exist on this hosting account. */
-const QUOTES_TO = 'admin@barkanbltd.ca';
-const QUOTES_KEPT_DAYS = 180;
-
 /** Private folder beside public_html, never inside it. */
 function data_dir(): string
 {
@@ -33,7 +29,6 @@ function db(): PDO
         id INTEGER PRIMARY KEY, name TEXT NOT NULL, business TEXT NOT NULL DEFAULT '', service TEXT NOT NULL DEFAULT '',
         rating INTEGER NOT NULL, body TEXT NOT NULL, original TEXT NOT NULL, source TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'waiting', created INTEGER NOT NULL)");
-    $db->exec("CREATE TABLE IF NOT EXISTS quotes (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL, body TEXT NOT NULL, emailed INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)");
     $db->exec('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)');
     $db->exec('CREATE TABLE IF NOT EXISTS attempts (kind TEXT NOT NULL, who TEXT NOT NULL, at INTEGER NOT NULL)');
     return $db;
