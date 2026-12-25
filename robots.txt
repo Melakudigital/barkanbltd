@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /manage/
+Disallow: /api/
+
+Sitemap: https://barkanbltd.ca/sitemap.xml
